@@ -11,6 +11,9 @@ on:
         required: true
         default: "ubuntu:18.04"
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-22.04
@@ -88,9 +91,11 @@ jobs:
             "${{ github.event.inputs.container_image }}" \
             bash /scripts/build.sh
 
-      - name: Upload recovery.img
-        uses: actions/upload-artifact@v4
-        with:
-          name: twrp-ms9-recovery
-          path: /home/runner/twrp/twrp-ms9-recovery.img
-          if-no-files-found: error
+      - name: Publish recovery.img
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          IMG="$HOME/twrp/twrp-ms9-recovery.img"
+          gh release create "v$GITHUB_RUN_NUMBER" "$IMG" \
+            --title "TWRP MS9 $GITHUB_RUN_NUMBER" \
+            --notes "Size: $(stat -c %s "$IMG") bytes. Recovery partition limit: 25165824 bytes."
