@@ -81,6 +81,14 @@ jobs:
         run: |
           mkdir -p "$HOME/twrp/device/stip/ms9"
           rsync -a --exclude='.git' --exclude='.github' --exclude='stock' --exclude='scripts' "$SRC"/ "$HOME/twrp/device/stip/ms9/"
+          P=/dev/block/platform/bootdevice/by-name
+          {
+            echo ""
+            echo "/system_image   emmc   $P/system     flags=display=\"System Image\";flashimg=1;backup=1"
+            echo "/vendor_image   emmc   $P/vendor     flags=display=\"Vendor Image\";flashimg=1;backup=1"
+            echo "/data_image     emmc   $P/userdata   flags=display=\"Userdata Image\";flashimg=1"
+          } >> "$HOME/twrp/device/stip/ms9/recovery.fstab"
+          cat "$HOME/twrp/device/stip/ms9/recovery.fstab"
           ls -la "$HOME/twrp/device/stip/ms9"
 
       - name: Build recovery.img
